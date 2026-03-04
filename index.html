@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nick Kouthouris — Violinist with Attitude</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@300;400;500&family=Cinzel:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+:root{--bg:#06060a;--text:#f0ece4;--gold:#c7a96b;--gold2:#e8d5a3;--muted:#5a5650;--border:rgba(199,169,107,0.1);}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;overflow-x:hidden;cursor:none;}
+
+/* CURSOR */
+#cur{position:fixed;width:6px;height:6px;background:var(--gold);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);}
+#cur2{position:fixed;width:40px;height:40px;border:1px solid rgba(199,169,107,0.5);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:width .3s,height .3s,border-color .3s,background .3s;}
+#cur2.expand{width:64px;height:64px;border-color:rgba(199,169,107,0.15);background:rgba(199,169,107,0.05);}
+
+/* NOISE */
+.noise{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0.03;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");}
+
+/* LOADER */
+#loader{position:fixed;inset:0;z-index:9000;background:var(--bg);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:28px;transition:opacity 1.2s ease;}
+#loader.gone{opacity:0;pointer-events:none;}
+.loader-name{font-family:'Cinzel',serif;font-size:clamp(18px,3vw,32px);letter-spacing:14px;color:var(--gold);opacity:0;animation:loaderFade 1.4s 0.3s forwards;}
+.loader-tagline{font-family:'Cormorant Garamond',serif;font-size:14px;font-style:italic;letter-spacing:3px;color:var(--muted);opacity:0;animation:loaderFade 1s 1.2s forwards;}
+.loader-bar-wrap{width:180px;height:1px;background:rgba(199,169,107,0.1);}
+.loader-bar{height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);width:0%;animation:loadBar 2s 0.5s ease forwards;}
+@keyframes loaderFade{from{opacity:0;letter-spacing:20px}to{opacity:1;letter-spacing:14px}}
+@keyframes loadBar{to{width:100%}}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;justify-content:space-between;align-items:center;padding:28px 60px;transition:all 0.5s;}
+nav.scrolled{background:rgba(6,6,10,0.92);backdrop-filter:blur(24px);border-bottom:1px solid var(--border);padding:20px 60px;}
+.nav-logo{font-family:'Cinzel',serif;font-size:13px;letter-spacing:7px;color:var(--gold);text-decoration:none;cursor:none;}
+.nav-links{display:flex;gap:48px;align-items:center;}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:10px;letter-spacing:3px;text-transform:uppercase;transition:color 0.3s;cursor:none;}
+.nav-links a:hover{color:var(--text);}
+.nav-book{padding:10px 24px;border:1px solid var(--gold)!important;color:var(--gold)!important;border-radius:2px;transition:all 0.3s!important;}
+.nav-book:hover{background:var(--gold)!important;color:var(--bg)!important;}
+
+/* HERO */
+.hero{position:relative;height:100vh;display:grid;grid-template-columns:1fr 1fr;overflow:hidden;}
+.hero-left{position:relative;z-index:2;display:flex;flex-direction:column;justify-content:flex-end;padding:0 60px 80px;background:linear-gradient(to right,var(--bg) 60%,transparent);}
+.hero-label{font-size:10px;letter-spacing:5px;color:var(--gold);text-transform:uppercase;margin-bottom:24px;opacity:0;animation:slideUp 1s 2.2s ease forwards;}
+.hero-name{font-family:'Cormorant Garamond',serif;font-size:clamp(52px,7vw,96px);font-weight:300;line-height:0.95;margin-bottom:20px;opacity:0;animation:slideUp 1s 2.4s ease forwards;}
+.hero-tagline{font-family:'Cormorant Garamond',serif;font-size:clamp(16px,2vw,24px);font-style:italic;color:var(--gold);margin-bottom:48px;opacity:0;animation:slideUp 1s 2.6s ease forwards;}
+.hero-cta{display:flex;gap:16px;opacity:0;animation:slideUp 1s 2.8s ease forwards;}
+.hero-right{position:relative;overflow:hidden;}
+.hero-img{position:absolute;inset:0;background:url('violin-shoulder.jpg') center center/cover no-repeat;transform:scale(1.05);transition:transform 8s ease;}
+.hero-img.loaded{transform:scale(1);}
+.hero-img::before{content:'';position:absolute;inset:0;background:linear-gradient(to left,rgba(6,6,10,0.3),rgba(6,6,10,0.6));z-index:1;}
+.hero-img::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(6,6,10,0.4) 0%,transparent 40%);z-index:1;}
+.hero-scroll{position:absolute;bottom:40px;left:50%;transform:translateX(-50%);z-index:3;display:flex;flex-direction:column;align-items:center;gap:10px;opacity:0;animation:fadeIn 1s 3.2s forwards;}
+.hero-scroll span{font-size:9px;letter-spacing:4px;color:var(--muted);text-transform:uppercase;}
+.hero-scroll-line{width:1px;height:50px;background:linear-gradient(var(--gold),transparent);animation:scrollPulse 2s ease-in-out infinite;}
+
+/* BTNS */
+.btn-gold{padding:14px 36px;background:var(--gold);color:var(--bg);font-size:10px;letter-spacing:3px;text-transform:uppercase;font-weight:500;border:none;cursor:none;text-decoration:none;display:inline-block;transition:all 0.3s;}
+.btn-gold:hover{background:var(--gold2);}
+.btn-ghost{padding:14px 36px;background:transparent;color:var(--text);font-size:10px;letter-spacing:3px;text-transform:uppercase;border:1px solid rgba(255,255,255,0.15);cursor:none;text-decoration:none;display:inline-block;transition:all 0.3s;}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold);}
+
+/* MARQUEE */
+.marquee-wrap{overflow:hidden;padding:32px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);position:relative;z-index:2;}
+.marquee-track{display:flex;gap:80px;white-space:nowrap;animation:marqueeMove 28s linear infinite;}
+.marquee-track span{font-family:'Cormorant Garamond',serif;font-size:20px;color:rgba(199,169,107,0.18);}
+.marquee-track span.lit{color:rgba(199,169,107,0.55);font-style:italic;}
+
+/* ABOUT */
+.about{padding:140px 60px;position:relative;z-index:2;}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:100px;align-items:center;}
+.about-img-main{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:center top;filter:brightness(0.88);}
+.about-img-wrap{position:relative;}
+.about-img-wrap::after{content:'';position:absolute;bottom:-20px;right:-20px;width:100px;height:100px;border:1px solid var(--border);}
+.sec-eyebrow{font-size:10px;letter-spacing:5px;color:var(--gold);text-transform:uppercase;margin-bottom:16px;}
+.sec-title{font-family:'Cormorant Garamond',serif;font-size:clamp(36px,4.5vw,64px);font-weight:300;line-height:1.05;margin-bottom:40px;}
+.sec-title em{font-style:italic;color:var(--gold);}
+.about-bio{font-size:16px;line-height:1.9;color:rgba(240,236,228,0.7);margin-bottom:28px;}
+.about-stats{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:48px;}
+.stat{border-top:1px solid var(--border);padding-top:18px;}
+.stat-n{font-family:'Cormorant Garamond',serif;font-size:48px;color:var(--gold);line-height:1;}
+.stat-l{font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-top:8px;}
+
+/* SUNSET STRIP */
+.sunset-strip{height:70vh;position:relative;z-index:2;overflow:hidden;}
+.sunset-strip-img{width:100%;height:120%;object-fit:cover;object-position:center 30%;transform:translateY(0);}
+.sunset-strip-overlay{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(6,6,10,0.4),transparent 25%,transparent 65%,rgba(6,6,10,0.5));display:flex;align-items:center;justify-content:center;}
+.strip-quote{text-align:center;padding:0 40px;}
+.strip-quote p{font-family:'Cormorant Garamond',serif;font-size:clamp(22px,3.5vw,48px);font-weight:300;font-style:italic;line-height:1.4;}
+.strip-quote span{display:block;font-size:10px;letter-spacing:5px;color:var(--gold);text-transform:uppercase;margin-top:24px;}
+
+/* SERVICES */
+.services{padding:140px 60px;position:relative;z-index:2;}
+.services-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:rgba(199,169,107,0.06);margin-top:80px;}
+.svc-card{background:var(--bg);padding:0;position:relative;overflow:hidden;cursor:none;}
+.svc-img{width:100%;aspect-ratio:3/4;object-fit:cover;transition:transform 0.8s cubic-bezier(0.25,0.46,0.45,0.94);filter:brightness(0.55) contrast(1.1);}
+.svc-card:hover .svc-img{transform:scale(1.06);}
+.svc-content{position:absolute;bottom:0;left:0;right:0;padding:36px;background:linear-gradient(to top,rgba(6,6,10,0.95) 0%,rgba(6,6,10,0.4) 60%,transparent 100%);}
+.svc-num{font-size:10px;letter-spacing:4px;color:rgba(199,169,107,0.4);font-family:'Cinzel',serif;margin-bottom:12px;}
+.svc-title{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:400;margin-bottom:12px;}
+.svc-desc{font-size:12px;line-height:1.7;color:rgba(240,236,228,0.55);margin-bottom:20px;}
+.svc-tag{font-size:9px;letter-spacing:3px;color:var(--gold);text-transform:uppercase;}
+
+/* GALLERY */
+.gallery{position:relative;z-index:2;padding:0;}
+.gallery-grid{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:auto;gap:3px;}
+.g-item{overflow:hidden;position:relative;cursor:none;}
+.g-item img{width:100%;height:100%;object-fit:cover;transition:transform 0.7s ease,filter 0.7s ease;filter:brightness(0.7);}
+.g-item:hover img{transform:scale(1.05);filter:brightness(0.9);}
+.g-item.tall{grid-row:span 2;}
+.g-item.wide{grid-column:span 2;}
+.g-item-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(6,6,10,0.5) 0%,transparent 50%);opacity:0;transition:opacity 0.4s;}
+.g-item:hover .g-item-overlay{opacity:1;}
+
+/* VIDEOS */
+.videos{padding:140px 0;position:relative;z-index:2;}
+.videos-header{padding:0 60px;margin-bottom:60px;}
+.videos-scroll{display:flex;gap:20px;padding:0 60px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;}
+.videos-scroll::-webkit-scrollbar{display:none;}
+.video-card{flex:0 0 500px;scroll-snap-align:start;position:relative;aspect-ratio:16/9;overflow:hidden;cursor:none;}
+.video-bg{position:absolute;inset:0;background:size:cover;background-position:center;}
+.video-overlay{position:absolute;inset:0;background:rgba(0,0,0,0.4);display:flex;align-items:center;justify-content:center;transition:background 0.3s;}
+.video-card:hover .video-overlay{background:rgba(0,0,0,0.25);}
+.play-circle{width:68px;height:68px;border:2px solid rgba(255,255,255,0.5);border-radius:50%;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(8px);background:rgba(199,169,107,0.15);transition:all 0.3s;}
+.video-card:hover .play-circle{border-color:var(--gold);background:rgba(199,169,107,0.25);transform:scale(1.1);}
+.video-info{position:absolute;bottom:0;left:0;right:0;padding:24px 28px;background:linear-gradient(to top,rgba(0,0,0,0.7),transparent);}
+.video-cat{font-size:9px;letter-spacing:3px;color:var(--gold);text-transform:uppercase;margin-bottom:6px;}
+.video-title{font-family:'Cormorant Garamond',serif;font-size:20px;}
+.video-card iframe{position:absolute;inset:0;width:100%;height:100%;border:none;display:none;}
+.video-card.playing iframe{display:block;}
+.video-card.playing .video-overlay{opacity:0;pointer-events:none;}
+
+/* TESTIMONIALS */
+.testimonials{padding:140px 60px;position:relative;z-index:2;}
+.testi-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);}
+.testi-card{background:var(--bg);padding:48px;}
+.testi-quote{font-family:'Cormorant Garamond',serif;font-size:19px;font-style:italic;line-height:1.75;color:rgba(240,236,228,0.65);margin-bottom:32px;}
+.testi-author{display:flex;align-items:center;gap:16px;}
+.testi-dot{width:28px;height:1px;background:var(--gold);}
+.testi-name{font-size:11px;letter-spacing:2px;color:var(--gold);text-transform:uppercase;}
+.testi-venue{font-size:11px;color:var(--muted);margin-top:4px;}
+
+/* CONTACT */
+.contact{padding:140px 60px;display:grid;grid-template-columns:1fr 1fr;gap:120px;position:relative;z-index:2;}
+.contact-tagline{font-family:'Cormorant Garamond',serif;font-size:clamp(28px,3.5vw,48px);font-weight:300;line-height:1.2;margin-bottom:48px;}
+.contact-tagline em{font-style:italic;color:var(--gold);}
+.contact-detail{display:flex;align-items:center;gap:14px;margin-bottom:18px;font-size:13px;color:var(--muted);}
+.contact-detail a{color:var(--text);text-decoration:none;transition:color 0.3s;}
+.contact-detail a:hover{color:var(--gold);}
+.form-group{margin-bottom:24px;}
+.form-label{display:block;font-size:10px;letter-spacing:3px;color:var(--gold);text-transform:uppercase;margin-bottom:10px;}
+.form-input{width:100%;background:transparent;border:none;border-bottom:1px solid var(--border);padding:12px 0;font-family:'Inter',sans-serif;font-size:14px;color:var(--text);outline:none;transition:border-color 0.3s;}
+.form-input:focus{border-color:var(--gold);}
+.form-input::placeholder{color:var(--muted);}
+.form-select{width:100%;background:rgba(199,169,107,0.03);border:1px solid var(--border);padding:12px 16px;font-size:14px;color:var(--text);outline:none;cursor:none;transition:border-color 0.3s;appearance:none;font-family:'Inter',sans-serif;}
+.form-select:focus{border-color:var(--gold);}
+.form-select option{background:var(--bg);}
+.form-btn{width:100%;padding:16px;background:var(--gold);color:var(--bg);font-size:10px;letter-spacing:4px;text-transform:uppercase;font-weight:500;border:none;cursor:none;transition:all 0.3s;margin-top:8px;}
+.form-btn:hover{background:var(--gold2);}
+
+/* FOOTER */
+footer{padding:48px 60px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;position:relative;z-index:2;}
+.footer-logo{font-family:'Cinzel',serif;font-size:13px;letter-spacing:7px;color:var(--gold);}
+.footer-links{display:flex;gap:32px;}
+.footer-links a{font-size:10px;letter-spacing:2px;color:var(--muted);text-decoration:none;text-transform:uppercase;transition:color 0.3s;cursor:none;}
+.footer-links a:hover{color:var(--text);}
+.footer-copy{font-size:11px;color:var(--muted);}
+
+/* REVEAL */
+.reveal{opacity:0;transform:translateY(50px);transition:opacity 0.9s ease,transform 0.9s cubic-bezier(0.25,0.46,0.45,0.94);}
+.reveal.in{opacity:1;transform:translateY(0);}
+.d1{transition-delay:0.1s;}.d2{transition-delay:0.2s;}.d3{transition-delay:0.3s;}.d4{transition-delay:0.4s;}
+
+@keyframes slideUp{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes scrollPulse{0%,100%{opacity:1}50%{opacity:0.2}}
+@keyframes marqueeMove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+@media(max-width:900px){
+  nav{padding:20px 24px;}
+  .nav-links{display:none;}
+  .hero{grid-template-columns:1fr;height:100svh;}
+  .hero-left{padding:0 24px 60px;background:linear-gradient(to top,var(--bg) 50%,transparent);}
+  .hero-right{position:absolute;inset:0;z-index:-1;}
+  .about,.services,.testimonials,.contact{padding:80px 24px;}
+  .about-grid,.contact{grid-template-columns:1fr;gap:60px;}
+  .services-grid{grid-template-columns:1fr;}
+  .svc-card .svc-img{aspect-ratio:16/9;}
+  .gallery-grid{grid-template-columns:1fr 1fr;}
+  .g-item.tall{grid-row:span 1;}
+  .g-item.wide{grid-column:span 2;}
+  .videos-scroll,.videos-header{padding:0 24px;}
+  .video-card{flex:0 0 320px;}
+  .testi-grid{grid-template-columns:1fr;}
+  footer{padding:32px 24px;flex-direction:column;gap:20px;text-align:center;}
+  .footer-links{flex-wrap:wrap;justify-content:center;}
+  body{cursor:auto;}#cur,#cur2{display:none;}
+}
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="loader-name">KOUTHOURIS</div>
+  <div class="loader-tagline">Violinist with Attitude</div>
+  <div class="loader-bar-wrap"><div class="loader-bar"></div></div>
+</div>
+
+<div id="cur"></div>
+<div id="cur2"></div>
+<div class="noise"></div>
+
+<nav id="nav">
+  <a href="#" class="nav-logo">NK</a>
+  <div class="nav-links">
+    <a href="#about">About</a>
+    <a href="#services">Services</a>
+    <a href="#videos">Watch</a>
+    <a href="#gallery">Gallery</a>
+    <a href="#contact" class="nav-book">Book Now</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-left">
+    <div class="hero-label">Thessaloniki, Greece · Available Worldwide</div>
+    <h1 class="hero-name">Nick<br>Kouthouris</h1>
+    <div class="hero-tagline">Violinist with Attitude</div>
+    <div class="hero-cta">
+      <a href="#videos" class="btn-gold magnetic">Watch Performances</a>
+      <a href="#contact" class="btn-ghost magnetic">Book an Event</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-img" id="heroImg"></div>
+  </div>
+  <div class="hero-scroll"><div class="hero-scroll-line"></div><span>Scroll</span></div>
+</div>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <span>Live Performance</span><span class="lit">·</span><span>Improvisation</span><span class="lit">·</span><span>Premium Sound</span><span class="lit">·</span><span class="lit">Violinist with Attitude</span><span class="lit">·</span><span>Luxury Events</span><span class="lit">·</span><span>DJ & Violin</span><span class="lit">·</span><span>Destination Weddings</span><span class="lit">·</span><span class="lit">Nick Kouthouris</span><span class="lit">·</span><span>Live Performance</span><span class="lit">·</span><span>Improvisation</span><span class="lit">·</span><span>Premium Sound</span><span class="lit">·</span><span class="lit">Violinist with Attitude</span><span class="lit">·</span><span>Luxury Events</span><span class="lit">·</span><span>DJ & Violin</span><span class="lit">·</span><span>Destination Weddings</span><span class="lit">·</span><span class="lit">Nick Kouthouris</span><span class="lit">·</span>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="about-grid">
+    <div class="reveal">
+      <div class="about-img-wrap">
+        <img src="about.jpg" alt="Nick Kouthouris" class="about-img-main">
+      </div>
+    </div>
+    <div>
+      <div class="reveal">
+        <div class="sec-eyebrow">About</div>
+        <h2 class="sec-title">Not a violinist.<br><em>A live experience.</em></h2>
+      </div>
+      <p class="about-bio reveal d1">Nick Kouthouris doesn't just play the violin — he creates live experiences that stay with you long after the last note fades. Known for his signature blend of improvisation, emotional intensity, and premium sound quality, Nick brings something rare to every stage: authenticity.</p>
+      <p class="about-bio reveal d2">With over 1,000 DJ & Violin performances, 100+ weddings, and 5,000+ live shows, he has become one of Greece's most sought-after performers for luxury hotels, destination weddings, and private events.</p>
+      <div class="about-stats reveal d3">
+        <div class="stat"><div class="stat-n counter" data-target="5000">0</div><div class="stat-l">Live Performances</div></div>
+        <div class="stat"><div class="stat-n counter" data-target="1000">0</div><div class="stat-l">DJ & Violin Shows</div></div>
+        <div class="stat"><div class="stat-n counter" data-target="100">0</div><div class="stat-l">Weddings</div></div>
+        <div class="stat"><div class="stat-n counter" data-target="10">0</div><div class="stat-l">Years on Stage</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SUNSET STRIP -->
+<div class="sunset-strip">
+  <img src="beach-crowd.jpg" alt="" class="sunset-strip-img" id="sunsetImg">
+  <div class="sunset-strip-overlay">
+    <div class="strip-quote reveal">
+      <p>"Improvisation. Passion. Premium sound.<br>No two shows alike."</p>
+      <span>The Philosophy</span>
+    </div>
+  </div>
+</div>
+
+<!-- SERVICES -->
+<section class="services" id="services">
+  <div class="reveal">
+    <div class="sec-eyebrow">Services</div>
+    <h2 class="sec-title">Every stage.<br><em>Every occasion.</em></h2>
+  </div>
+  <div class="services-grid">
+    <div class="svc-card reveal">
+      <img src="studio-dark.jpg" alt="" class="svc-img">
+      <div class="svc-content">
+        <div class="svc-num">01</div>
+        <div class="svc-title">Solo Violin</div>
+        <div class="svc-desc">Intimate, emotionally rich performances with custom orchestral backing tracks crafted for elegant ceremonies and private events.</div>
+        <div class="svc-tag">Ceremonies · Dinners · Receptions</div>
+      </div>
+    </div>
+    <div class="svc-card reveal d1">
+      <img src="pool-night.jpg" alt="" class="svc-img">
+      <div class="svc-content">
+        <div class="svc-num">02</div>
+        <div class="svc-title">DJ & Violin</div>
+        <div class="svc-desc">The signature experience. High-energy DJ sets elevated by live violin improvisation. Transforms any event into an unforgettable spectacle.</div>
+        <div class="svc-tag">Clubs · Weddings · Corporate</div>
+      </div>
+    </div>
+    <div class="svc-card reveal d2">
+      <img src="beach-bar.jpg" alt="" class="svc-img">
+      <div class="svc-content">
+        <div class="svc-num">03</div>
+        <div class="svc-title">Luxury Events</div>
+        <div class="svc-desc">Tailored performances for five-star hotels, destination weddings, and exclusive celebrations. Full production available upon request.</div>
+        <div class="svc-tag">5-Star Hotels · Destination Weddings</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery" style="position:relative;z-index:2;padding:140px 0 0;">
+  <div style="padding:0 60px;margin-bottom:60px;" class="reveal">
+    <div class="sec-eyebrow">Gallery</div>
+    <h2 class="sec-title">Moments <em>captured.</em></h2>
+  </div>
+<div class="gallery-grid reveal">
+    <div class="g-item tall"><img src="portrait-dark.jpg" alt="" style="object-position:center top;"><div class="g-item-overlay"></div></div>
+    <div class="g-item"><img src="beach-white.jpg" alt="" style="object-position:center 30%;"><div class="g-item-overlay"></div></div>
+    <div class="g-item"><img src="sunset-black.jpg" alt="" style="object-position:center 20%;"><div class="g-item-overlay"></div></div>
+    <div class="g-item tall"><img src="mare-nostra-full.jpg" alt="" style="object-position:center top;"><div class="g-item-overlay"></div></div>
+    <div class="g-item wide"><img src="warehouse.jpg" alt="" style="object-position:center 40%;"><div class="g-item-overlay"></div></div>
+    <div class="g-item"><img src="red-light.jpg" alt=""><div class="g-item-overlay"></div></div>
+    <div class="g-item"><img src="beach-smile.jpg" alt="" style="object-position:center 20%;"><div class="g-item-overlay"></div></div>
+    <div class="g-item"><img src="violin-detail.jpg" alt="" style="object-position:center 60%;"><div class="g-item-overlay"></div></div>
+    <div class="g-item"><img src="beach-fog.jpg" alt="" style="object-position:center 40%;"><div class="g-item-overlay"></div></div>
+    <div class="g-item"><img src="studio-warm.jpg" alt=""><div class="g-item-overlay"></div></div>
+  </div>
+</section>
+
+<!-- VIDEOS -->
+<section class="videos" id="videos" style="padding-top:120px;">
+  <div class="videos-header sec-header reveal">
+    <div class="sec-eyebrow">Watch</div>
+    <h2 class="sec-title">Feel the <em>experience.</em></h2>
+  </div>
+  <div class="videos-scroll reveal">
+    <div class="video-card" data-yt="fc3TbfmxGkc">
+      <div class="video-bg" style="background:url('headphones.jpg') center/cover"></div>
+      <div class="video-overlay"><div class="play-circle"><svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg></div></div>
+      <div class="video-info"><div class="video-cat">Live Performance</div><div class="video-title">Lovers On The Run</div></div>
+      <iframe src="" allowfullscreen></iframe>
+    </div>
+    <div class="video-card" data-yt="KPVbJYFP6To">
+      <div class="video-bg" style="background:url('beach-fog.jpg') center/cover"></div>
+      <div class="video-overlay"><div class="play-circle"><svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg></div></div>
+      <div class="video-info"><div class="video-cat">Acoustic Session</div><div class="video-title">Wild Hearts Acoustic</div></div>
+      <iframe src="" allowfullscreen></iframe>
+    </div>
+    <div class="video-card" data-yt="4iaUvcVxUlM">
+      <div class="video-bg" style="background:url('sunset.jpg') center/cover"></div>
+      <div class="video-overlay"><div class="play-circle"><svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg></div></div>
+      <div class="video-info"><div class="video-cat">Lighthouse Session</div><div class="video-title">Cinematic Live</div></div>
+      <iframe src="" allowfullscreen></iframe>
+    </div>
+    <div class="video-card" data-yt="DPb_gvlO5Ts">
+      <div class="video-bg" style="background:url('warehouse.jpg') center/cover"></div>
+      <div class="video-overlay"><div class="play-circle"><svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg></div></div>
+      <div class="video-info"><div class="video-cat">Collaboration</div><div class="video-title">Μετά — Σφυρής</div></div>
+      <iframe src="" allowfullscreen></iframe>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials">
+  <div class="sec-eyebrow reveal">Testimonials</div>
+  <h2 class="sec-title reveal" style="margin-bottom:80px;">What they <em>say.</em></h2>
+  <div class="testi-grid">
+    <div class="testi-card reveal"><div class="testi-quote">"Nick didn't just play — he transformed the entire evening. Our guests were speechless. The energy he brought was unlike anything we had experienced before."</div><div class="testi-author"><div class="testi-dot"></div><div><div class="testi-name">Maria & Andreas</div><div class="testi-venue">Destination Wedding · Santorini</div></div></div></div>
+    <div class="testi-card reveal d1"><div class="testi-quote">"The DJ & Violin performance was the highlight of our New Year's Eve gala. Every single guest commented on it. We're already booking him for next year."</div><div class="testi-author"><div class="testi-dot"></div><div><div class="testi-name">Nikos Papadopoulos</div><div class="testi-venue">Event Manager · Makedonia Palace Hotel</div></div></div></div>
+    <div class="testi-card reveal"><div class="testi-quote">"Professional, punctual, and absolutely extraordinary. Nick has a gift for reading the room and adjusting his performance in real time. Pure magic."</div><div class="testi-author"><div class="testi-dot"></div><div><div class="testi-name">Sofia Alexiou</div><div class="testi-venue">Private Event · Athens</div></div></div></div>
+    <div class="testi-card reveal d1"><div class="testi-quote">"We had him perform at our rooftop summer party and it was electric. The combination of electronic music and live violin is something you have to experience to believe."</div><div class="testi-author"><div class="testi-dot"></div><div><div class="testi-name">Dimitris Stavros</div><div class="testi-venue">Club Night · Thessaloniki</div></div></div></div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact" id="contact">
+  <div>
+    <div class="sec-eyebrow reveal">Bookings</div>
+    <div class="contact-tagline reveal">Ready to make your event <em>unforgettable?</em></div>
+    <div class="contact-detail reveal"><span style="color:var(--gold)">✉</span><a href="mailto:nkouthouris@gmail.com">nkouthouris@gmail.com</a></div>
+    <div class="contact-detail reveal d1"><span style="color:var(--gold)">📍</span><span>Thessaloniki · Available Worldwide</span></div>
+    <div style="display:flex;gap:24px;margin-top:48px;" class="reveal d2">
+      <a href="#" style="font-size:10px;letter-spacing:3px;color:var(--gold);text-decoration:none;text-transform:uppercase;cursor:none;">Instagram</a>
+      <a href="#" style="font-size:10px;letter-spacing:3px;color:var(--gold);text-decoration:none;text-transform:uppercase;cursor:none;">YouTube</a>
+      <a href="#" style="font-size:10px;letter-spacing:3px;color:var(--gold);text-decoration:none;text-transform:uppercase;cursor:none;">Facebook</a>
+    </div>
+  </div>
+  <form class="reveal d1" onsubmit="return false;">
+    <div class="form-group"><label class="form-label">Your Name</label><input type="text" class="form-input" placeholder="Name & Surname"></div>
+    <div class="form-group"><label class="form-label">Email</label><input type="email" class="form-input" placeholder="your@email.com"></div>
+    <div class="form-group"><label class="form-label">Event Type</label><select class="form-select"><option>Select event type</option><option>Wedding Reception</option><option>DJ & Violin Night</option><option>Corporate Event</option><option>Private Party</option><option>Hotel / Resort</option><option>Other</option></select></div>
+    <div class="form-group"><label class="form-label">Event Date</label><input type="text" class="form-input" placeholder="DD / MM / YYYY"></div>
+    <div class="form-group"><label class="form-label">Message</label><input type="text" class="form-input" placeholder="Tell me about your event..."></div>
+    <button class="form-btn magnetic">Send Inquiry</button>
+  </form>
+</section>
+
+<footer>
+  <div class="footer-logo">NICK KOUTHOURIS</div>
+  <div class="footer-links"><a href="#about">About</a><a href="#services">Services</a><a href="#gallery">Gallery</a><a href="#videos">Watch</a><a href="#contact">Contact</a></div>
+  <div class="footer-copy">© 2026 Nick Kouthouris · All rights reserved</div>
+</footer>
+
+<script>
+// LOADER
+window.addEventListener('load',()=>setTimeout(()=>document.getElementById('loader').classList.add('gone'),2400));
+
+// HERO IMG ZOOM
+setTimeout(()=>document.getElementById('heroImg').classList.add('loaded'),100);
+
+// CURSOR
+const cur=document.getElementById('cur'),cur2=document.getElementById('cur2');
+let cx=0,cy=0,tx=0,ty=0;
+document.addEventListener('mousemove',e=>{tx=e.clientX;ty=e.clientY;cur.style.left=tx+'px';cur.style.top=ty+'px';});
+(function loop(){cx+=(tx-cx)*0.12;cy+=(ty-cy)*0.12;cur2.style.left=cx+'px';cur2.style.top=cy+'px';requestAnimationFrame(loop);})();
+document.querySelectorAll('a,button,input,select,.video-card,.svc-card,.g-item').forEach(el=>{
+  el.addEventListener('mouseenter',()=>cur2.classList.add('expand'));
+  el.addEventListener('mouseleave',()=>cur2.classList.remove('expand'));
+});
+
+// NAV
+window.addEventListener('scroll',()=>document.getElementById('nav').classList.toggle('scrolled',scrollY>60));
+
+// PARALLAX SUNSET
+window.addEventListener('scroll',()=>{
+  const el=document.getElementById('sunsetImg');
+  if(!el)return;
+  const r=el.parentElement.getBoundingClientRect();
+  const pct=r.top/window.innerHeight;
+  el.style.transform=`translateY(${pct*30}px)`;
+});
+
+// MAGNETIC
+document.querySelectorAll('.magnetic').forEach(btn=>{
+  btn.addEventListener('mousemove',e=>{const r=btn.getBoundingClientRect();btn.style.transform=`translate(${(e.clientX-r.left-r.width/2)*0.3}px,${(e.clientY-r.top-r.height/2)*0.3}px)`;});
+  btn.addEventListener('mouseleave',()=>btn.style.transform='');
+});
+
+// REVEAL
+const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');startCounters(e.target);}});},{threshold:0.1});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+// COUNTERS
+function startCounters(el){
+  const cs=el.classList.contains('counter')?[el]:el.querySelectorAll('.counter');
+  cs.forEach(c=>{
+    if(c.dataset.done)return;c.dataset.done=1;
+    const t=+c.dataset.target,d=2400;
+    let s=null;
+    (function step(ts){if(!s)s=ts;const p=Math.min((ts-s)/d,1),e=1-Math.pow(1-p,4),v=Math.floor(e*t);
+    c.textContent=v.toLocaleString()+'+';if(p<1)requestAnimationFrame(step);else c.textContent=t.toLocaleString()+'+';
+    })(performance.now());
+  });
+}
+
+// VIDEO PLAY
+document.querySelectorAll('.video-card').forEach(card=>{
+  card.addEventListener('click',()=>{
+    const yt=card.dataset.yt,iframe=card.querySelector('iframe');
+    iframe.src=`https://www.youtube.com/embed/${yt}?autoplay=1&rel=0`;
+    card.classList.add('playing');
+  });
+});
+
+// GLITCH
+const gn=document.querySelector('.hero-name');
+if(gn)setInterval(()=>{if(Math.random()>0.96){gn.style.textShadow=`${(Math.random()-0.5)*8}px 0 rgba(199,169,107,0.4)`;setTimeout(()=>gn.style.textShadow='',100);}},300);
+</script>
+</body>
+</html>
